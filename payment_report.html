@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment Business 月度汇报</title>
+<style>
+  :root {
+    --primary: #1a2b4a;
+    --accent: #2563eb;
+    --accent-light: #dbeafe;
+    --green: #16a34a;
+    --green-light: #dcfce7;
+    --red: #dc2626;
+    --red-light: #fee2e2;
+    --yellow: #d97706;
+    --yellow-light: #fef3c7;
+    --gray-50: #f8fafc;
+    --gray-100: #f1f5f9;
+    --gray-200: #e2e8f0;
+    --gray-300: #cbd5e1;
+    --gray-500: #64748b;
+    --gray-700: #334155;
+    --gray-900: #0f172a;
+    --border: #e2e8f0;
+    --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+    --shadow-md: 0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--gray-50);
+    color: var(--gray-900);
+    font-size: 14px;
+    line-height: 1.6;
+    display: flex;
+  }
+
+  /* ── Sidebar ── */
+  #sidebar {
+    width: 220px;
+    min-width: 220px;
+    background: var(--primary);
+    min-height: 100vh;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  #sidebar .logo {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid rgba(255,255,255,.1);
+  }
+  #sidebar .logo-title {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: .3px;
+  }
+  #sidebar .logo-sub {
+    color: rgba(255,255,255,.5);
+    font-size: 12px;
+    margin-top: 2px;
+  }
+  #sidebar nav { padding: 12px 0; }
+  #sidebar nav a {
+    display: block;
+    color: rgba(255,255,255,.7);
+    text-decoration: none;
+    padding: 8px 20px;
+    font-size: 13px;
+    transition: all .15s;
+    border-left: 3px solid transparent;
+  }
+  #sidebar nav a:hover,
+  #sidebar nav a.active {
+    color: #fff;
+    background: rgba(255,255,255,.08);
+    border-left-color: #60a5fa;
+  }
+  #sidebar nav .nav-section {
+    color: rgba(255,255,255,.3);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 16px 20px 4px;
+  }
+  #sidebar nav a.sub {
+    padding-left: 32px;
+    font-size: 12px;
+  }
+
+  /* ── Main ── */
+  #main {
+    flex: 1;
+    padding: 32px 36px;
+    min-width: 0;
+    max-width: 1100px;
+  }
+
+  /* ── Report Header ── */
+  .report-header {
+    background: linear-gradient(135deg, var(--primary) 0%, #2563eb 100%);
+    color: #fff;
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    box-shadow: var(--shadow-md);
+  }
+  .report-header h1 { font-size: 26px; font-weight: 800; letter-spacing: -.3px; }
+  .report-header .meta { font-size: 13px; opacity: .75; margin-top: 4px; }
+  .report-header .month-badge {
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* ── Value Cycle Banner ── */
+  .value-cycle {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    background: var(--accent-light);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 12px 0;
+    flex-wrap: wrap;
+    gap: 0;
+  }
+  .value-cycle .step {
+    background: var(--accent);
+    color: #fff;
+    border-radius: 6px;
+    padding: 4px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .value-cycle .arrow {
+    color: var(--accent);
+    font-size: 16px;
+    padding: 0 6px;
+    font-weight: 700;
+  }
+
+  /* ── Sections ── */
+  .section {
+    background: #fff;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    margin-bottom: 24px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .section-header {
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-header h2 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .section-header .section-num {
+    background: var(--accent);
+    color: #fff;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .section-body { padding: 20px; }
+
+  .sub-section { margin-bottom: 28px; }
+  .sub-section:last-child { margin-bottom: 0; }
+  .sub-section h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--gray-700);
+    margin-bottom: 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--accent-light);
+  }
+
+  /* ── Key Summary Cards ── */
+  .summary-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .summary-card {
+    border-radius: 8px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+  }
+  .summary-card.result { background: var(--green-light); border-color: #bbf7d0; }
+  .summary-card.risk   { background: var(--red-light);   border-color: #fecaca; }
+  .summary-card.focus  { background: var(--yellow-light); border-color: #fde68a; }
+  .summary-card .card-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .summary-card.result .card-label { color: var(--green); }
+  .summary-card.risk   .card-label { color: var(--red); }
+  .summary-card.focus  .card-label { color: var(--yellow); }
+  .summary-card .card-content { font-size: 13px; color: var(--gray-700); }
+  .summary-card .card-content ul { padding-left: 16px; }
+  .summary-card .card-content li { margin-bottom: 3px; }
+
+  /* ── Tables ── */
+  .tbl-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  thead th {
+    background: var(--primary);
+    color: #fff;
+    padding: 9px 12px;
+    text-align: left;
+    font-weight: 600;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  thead th:first-child { border-radius: 0; }
+  tbody tr:nth-child(even) { background: var(--gray-50); }
+  tbody tr:hover { background: var(--accent-light); }
+  tbody td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tbody td ul { padding-left: 16px; margin: 0; }
+  tbody td li { margin-bottom: 3px; font-size: 12px; }
+
+  /* status badges */
+  .badge {
+    display: inline-block;
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-green  { background: var(--green-light);  color: var(--green); }
+  .badge-red    { background: var(--red-light);    color: var(--red); }
+  .badge-yellow { background: var(--yellow-light); color: var(--yellow); }
+  .badge-blue   { background: var(--accent-light); color: var(--accent); }
+  .badge-gray   { background: var(--gray-100);     color: var(--gray-500); }
+
+  /* trend arrows */
+  .trend-up   { color: var(--green); font-weight: 700; }
+  .trend-down { color: var(--red);   font-weight: 700; }
+  .trend-flat { color: var(--gray-500); }
+
+  /* ── Metric Table (本月/上月/环比/目标) ── */
+  .metric-val { font-weight: 600; }
+  .metric-sub { font-size: 11px; color: var(--gray-500); }
+
+  /* ── Priorities ── */
+  .priority-list { list-style: none; }
+  .priority-item {
+    display: flex;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 10px;
+    background: var(--gray-50);
+  }
+  .priority-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 14px;
+    flex-shrink: 0;
+    color: #fff;
+  }
+  .priority-num.p1 { background: #ef4444; }
+  .priority-num.p2 { background: var(--yellow); }
+  .priority-num.p3 { background: var(--accent); }
+  .priority-content { flex: 1; }
+  .priority-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .priority-meta { font-size: 12px; color: var(--gray-500); }
+  .priority-meta span { margin-right: 16px; }
+
+  /* ── Flywheel ── */
+  .flywheel-note {
+    background: linear-gradient(135deg, #1e3a5f, #1d4ed8);
+    color: #fff;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    margin-bottom: 14px;
+    border-left: 4px solid #60a5fa;
+  }
+  .flywheel-insight {
+    background: var(--accent-light);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    font-size: 13px;
+    margin-top: 14px;
+    color: var(--gray-700);
+  }
+
+  /* ── Info row ── */
+  .info-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .info-item {
+    background: var(--gray-50);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .info-item .label { font-size: 11px; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
+  .info-item .value { font-size: 13px; color: var(--gray-700); }
+
+  /* ── Print ── */
+  @media print {
+    body { display: block; background: #fff; }
+    #sidebar { display: none; }
+    #main { padding: 16px; max-width: 100%; }
+    .section { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+    .report-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    thead th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+
+  @media (max-width: 768px) {
+    body { display: block; }
+    #sidebar { display: none; }
+    #main { padding: 16px; }
+    .summary-cards { grid-template-columns: 1fr; }
+    .info-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════ SIDEBAR ════════════════════════ -->
+<aside id="sidebar">
+  <div class="logo">
+    <div class="logo-title">Payment Business</div>
+    <div class="logo-sub" id="nav-month-label">月度汇报</div>
+  </div>
+  <nav>
+    <a href="#s1">一、要事总结</a>
+    <a href="#s2">二、发展方向</a>
+    <div class="nav-section">基础设施层</div>
+    <a href="#s31" class="sub">3.1 牌照矩阵</a>
+    <a href="#s32" class="sub">3.2 通道健康度</a>
+    <a href="#s33" class="sub">3.3 Treasury</a>
+    <a href="#s34" class="sub">3.4 合规响应</a>
+    <div class="nav-section">业务层</div>
+    <a href="#s41" class="sub">4.1 Fiat 出入金</a>
+    <a href="#s42" class="sub">4.2 KuCard</a>
+    <a href="#s43" class="sub">4.3 KuCoin Pay</a>
+    <div class="nav-section">总览</div>
+    <a href="#s5">五、飞轮健康度</a>
+    <a href="#s6">六、战略重点 & Asks</a>
+  </nav>
+</aside>
+
+<!-- ════════════════════════ MAIN ════════════════════════ -->
+<main id="main">
+
+  <!-- Report Header -->
+  <div class="report-header">
+    <div>
+      <h1>Payment Business</h1>
+      <div class="meta">月度业务汇报 · KuCoin Payment Team</div>
+    </div>
+    <div class="month-badge" id="header-month">— 月</div>
+  </div>
+
+  <!-- ① 要事总结 -->
+  <div class="section" id="s1">
+    <div class="section-header">
+      <div class="section-num">一</div>
+      <h2>要事总结</h2>
+    </div>
+    <div class="section-body">
+      <div class="summary-cards">
+        <div class="summary-card result">
+          <div class="card-label">✅ 关键结果</div>
+          <div class="card-content" id="key-results-content"></div>
+        </div>
+        <div class="summary-card risk">
+          <div class="card-label">⚠️ 关键风险</div>
+          <div class="card-content" id="key-risks-content"></div>
+        </div>
+        <div class="summary-card focus">
+          <div class="card-label">🎯 下月焦点</div>
+          <div class="card-content" id="next-focus-content"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ② 发展方向 -->
+  <div class="section" id="s2">
+    <div class="section-header">
+      <div class="section-num">二</div>
+      <h2>发展方向</h2>
+    </div>
+    <div class="section-body">
+      <div class="info-row">
+        <div class="info-item">
+          <div class="label">定位</div>
+          <div class="value">KuCoin Payment 是连接加密与法币世界、服务用户与商户的完整价值循环基础设施。</div>
+        </div>
+        <div class="info-item">
+          <div class="label">价值循环</div>
+          <div class="value">
+            <div class="value-cycle">
+              <span class="step">法币入金</span>
+              <span class="arrow">→</span>
+              <span class="step">加密资产</span>
+              <span class="arrow">→</span>
+              <span class="step">KuCard/Pay消费</span>
+              <span class="arrow">→</span>
+              <span class="step">KuCoin Pay商户收单</span>
+              <span class="arrow">→</span>
+              <span class="step">法币出金</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ③ 基础设施层 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">三</div>
+      <h2>基础设施层</h2>
+    </div>
+    <div class="section-body">
+
+      <!-- 3.1 牌照矩阵 -->
+      <div class="sub-section" id="s31">
+        <h3>3.1 牌照矩阵进展</h3>
+        <div class="tbl-wrap">
+          <table id="license-table">
+            <thead>
+              <tr>
+                <th>牌照</th>
+                <th>司法管辖区</th>
+                <th>主体</th>
+                <th>服务对象</th>
+                <th>预期进展</th>
+                <th>本月进展</th>
+                <th>监管动态</th>
+              </tr>
+            </thead>
+            <tbody id="license-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3.2 通道健康度 -->
+      <div class="sub-section" id="s32">
+        <h3>3.2 通道与银行关系健康度</h3>
+        <div class="tbl-wrap">
+          <table id="channel-table">
+            <thead>
+              <tr>
+                <th>站点</th>
+                <th>通道</th>
+                <th>通道类型</th>
+                <th>On/Off Ramp</th>
+                <th>币种</th>
+                <th>单点依赖</th>
+                <th>本月中断及问题</th>
+                <th>恢复时长</th>
+              </tr>
+            </thead>
+            <tbody id="channel-tbody"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:12px;">
+          <div class="info-item" style="margin-bottom:8px;">
+            <div class="label">通道事件记录</div>
+            <div class="value" id="channel-events">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3.3 Treasury -->
+      <div class="sub-section" id="s33">
+        <h3>3.3 Treasury 状态</h3>
+        <div class="tbl-wrap">
+          <table id="treasury-table">
+            <thead>
+              <tr><th>指标</th><th>状态</th></tr>
+            </thead>
+            <tbody id="treasury-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3.4 合规响应 -->
+      <div class="sub-section" id="s34">
+        <h3>3.4 合规对外响应能力</h3>
+        <div class="tbl-wrap">
+          <table id="compliance-table">
+            <thead>
+              <tr><th>指标</th><th>本月</th><th>目标</th></tr>
+            </thead>
+            <tbody id="compliance-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ④ 业务层 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">四</div>
+      <h2>业务层</h2>
+    </div>
+    <div class="section-body">
+
+      <!-- 4.1 Fiat 出入金 -->
+      <div class="sub-section" id="s41">
+        <h3>4.1 Fiat 出入金 ― 价值的入口与出口</h3>
+        <div class="tbl-wrap">
+          <table id="fiat-table">
+            <thead>
+              <tr><th>核心指标</th><th>本月</th><th>上月</th><th>环比</th><th>目标</th></tr>
+            </thead>
+            <tbody id="fiat-tbody"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:12px; display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="info-item">
+            <div class="label">市场分布</div>
+            <div class="value" id="fiat-market">—</div>
+          </div>
+          <div class="info-item">
+            <div class="label">风险与问题</div>
+            <div class="value" id="fiat-risk">—</div>
+          </div>
+        </div>
+        <div class="info-item" style="margin-top:8px;">
+          <div class="label">本月重点事件</div>
+          <div class="value" id="fiat-events">—</div>
+        </div>
+      </div>
+
+      <!-- 4.2 KuCard -->
+      <div class="sub-section" id="s42">
+        <h3>4.2 KuCard ― 用户花费的出口</h3>
+        <div class="tbl-wrap">
+          <table id="kucard-table">
+            <thead>
+              <tr><th>核心指标</th><th>本月</th><th>上月</th><th>环比</th><th>目标</th></tr>
+            </thead>
+            <tbody id="kucard-tbody"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:12px; display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="info-item">
+            <div class="label">分层分布</div>
+            <div class="value" id="kucard-tiers">—</div>
+          </div>
+          <div class="info-item">
+            <div class="label">风险与问题</div>
+            <div class="value" id="kucard-risk">—</div>
+          </div>
+        </div>
+        <div class="info-item" style="margin-top:8px;">
+          <div class="label">本月重点事件</div>
+          <div class="value" id="kucard-events">—</div>
+        </div>
+      </div>
+
+      <!-- 4.3 KuCoin Pay -->
+      <div class="sub-section" id="s43">
+        <h3>4.3 KuCoin Pay ― 价值的接收端</h3>
+        <div class="tbl-wrap">
+          <table id="pay-table">
+            <thead>
+              <tr><th>核心指标</th><th>本月</th><th>上月</th><th>环比</th><th>目标</th></tr>
+            </thead>
+            <tbody id="pay-tbody"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:12px; display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="info-item">
+            <div class="label">垂直行业分布</div>
+            <div class="value" id="pay-industry">—</div>
+          </div>
+          <div class="info-item">
+            <div class="label">风险与问题</div>
+            <div class="value" id="pay-risk">—</div>
+          </div>
+        </div>
+        <div class="info-item" style="margin-top:8px;">
+          <div class="label">本月重点事件</div>
+          <div class="value" id="pay-events">—</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ⑤ 飞轮健康度 -->
+  <div class="section" id="s5">
+    <div class="section-header">
+      <div class="section-num">五</div>
+      <h2>飞轮健康度 (Flywheel Health) ― 跨业务协同</h2>
+    </div>
+    <div class="section-body">
+      <div class="flywheel-note">
+        这是体现「系统思维」而非「三个孤立业务」的关键指标。这一节决定了你被看成战略家还是业务经理。
+      </div>
+      <div class="tbl-wrap">
+        <table id="flywheel-table">
+          <thead>
+            <tr><th>协同指标</th><th>本月</th><th>上月</th><th>趋势</th><th>说明</th></tr>
+          </thead>
+          <tbody id="flywheel-tbody"></tbody>
+        </table>
+      </div>
+      <div class="flywheel-insight" id="flywheel-insight">—</div>
+    </div>
+  </div>
+
+  <!-- ⑥ 战略重点 & Asks -->
+  <div class="section" id="s6">
+    <div class="section-header">
+      <div class="section-num">六</div>
+      <h2>战略重点与资源请求 (Priorities &amp; Asks)</h2>
+    </div>
+    <div class="section-body">
+
+      <div class="sub-section">
+        <h3>6.1 下月 Top 3 重点</h3>
+        <ul class="priority-list" id="priorities-list"></ul>
+      </div>
+
+      <div class="sub-section">
+        <h3>6.2 需要管理层决策 / 资源的事项</h3>
+        <div class="tbl-wrap">
+          <table id="asks-table">
+            <thead>
+              <tr><th>事项</th><th>类型</th><th>请求</th><th>不解决的后果</th></tr>
+            </thead>
+            <tbody id="asks-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<script>
+/* ════════════════════════════════════════════════════
+   📋 DATA CONFIG — 每月只需更新这里
+   ════════════════════════════════════════════════════ */
+const DATA = {
+
+  /* 报告月份，例如 "2026年6月" */
+  month: "2026年6月",
+
+  /* ① 要事总结 */
+  summary: {
+    keyResults: [
+      "（示例）Fiat 入金量环比 +18%，达 $2.3M",
+      "（示例）KuCard 新增发卡 3,200 张，激活率 62%",
+      "（示例）VASP 巴西牌照申请材料提交完成",
+    ],
+    keyRisks: [
+      "（示例）EE 通道单点依赖，备用方案待上线",
+      "（示例）TRY 通道 BIRAPI 出现 2 次中断",
+    ],
+    nextFocus: [
+      "（示例）完成 Safeguarding 隔离账户架构 P0",
+      "（示例）KuCard 澳洲市场激活率提升至 65%",
+      "（示例）VARA Dubai 申请进入 review 阶段",
+    ],
+  },
+
+  /* 3.1 牌照矩阵 */
+  licenses: [
+    {
+      name: "AUSTRAC",
+      jurisdiction: "澳大利亚",
+      entity: "Aixs of market",
+      target: "AU 用户",
+      expectedProgress: "—",
+      currentProgress: "运营中",
+      currentProgressType: "green", // green / yellow / red / blue / gray
+      regulatoryNotes: [
+        "反洗钱轨 — AUSTRAC 管资金流，是服务澳洲用户加密平台的最低门槛",
+        "金融服务轨：2026年4月1日起要求加密交易所取得 AFSL，12 个月过渡期，意味着 2027年4月1日监管更严",
+        "关键触发线：年交易量超 1000 万澳元或单客户超 5000 澳元的平台需要 AFSL",
+      ],
+    },
+    {
+      name: "AUSTRAC",
+      jurisdiction: "澳大利亚",
+      entity: "Prestige X",
+      target: "Global 用户",
+      expectedProgress: "—",
+      currentProgress: "已收购",
+      currentProgressType: "blue",
+      regulatoryNotes: [],
+    },
+    {
+      name: "VASP",
+      jurisdiction: "巴西",
+      entity: "—",
+      target: "—",
+      expectedProgress: "8月",
+      currentProgress: "—",
+      currentProgressType: "gray",
+      regulatoryNotes: [],
+    },
+    {
+      name: "VARA",
+      jurisdiction: "Dubai",
+      entity: "—",
+      target: "—",
+      expectedProgress: "10月",
+      currentProgress: "—",
+      currentProgressType: "gray",
+      regulatoryNotes: [],
+    },
+    {
+      name: "ADGM",
+      jurisdiction: "Abu Dhabi",
+      entity: "—",
+      target: "—",
+      expectedProgress: "—",
+      currentProgress: "—",
+      currentProgressType: "gray",
+      regulatoryNotes: [],
+    },
+    {
+      name: "MiCAR",
+      jurisdiction: "Poland",
+      entity: "Multi divisa",
+      target: "—",
+      expectedProgress: "—",
+      currentProgress: "—",
+      currentProgressType: "gray",
+      regulatoryNotes: [],
+    },
+    {
+      name: "UK FCA",
+      jurisdiction: "UK",
+      entity: "—",
+      target: "—",
+      expectedProgress: "2027年初",
+      currentProgress: "—",
+      currentProgressType: "gray",
+      regulatoryNotes: [],
+    },
+    {
+      name: "EMI",
+      jurisdiction: "EU",
+      entity: "—",
+      target: "—",
+      expectedProgress: "—",
+      currentProgress: "—",
+      currentProgressType: "gray",
+      regulatoryNotes: [],
+    },
+    {
+      name: "MPI",
+      jurisdiction: "Singapore",
+      entity: "—",
+      target: "—",
+      expectedProgress: "—",
+      currentProgress: "—",
+      currentProgressType: "gray",
+      regulatoryNotes: [],
+    },
+    {
+      name: "MSO",
+      jurisdiction: "Hong Kong",
+      entity: "—",
+      target: "—",
+      expectedProgress: "—",
+      currentProgress: "—",
+      currentProgressType: "gray",
+      regulatoryNotes: [],
+    },
+  ],
+
+  /* 3.2 通道健康度 */
+  channels: [
+    { site: "Global", name: "FINARO",      type: "卡支付",     ramp: "On",     currency: "Global", singlePoint: false, incident: "—", recovery: "—" },
+    { site: "Global", name: "NUVEI",       type: "卡支付",     ramp: "On",     currency: "Global", singlePoint: false, incident: "—", recovery: "—" },
+    { site: "Global", name: "EE",          type: "充提",       ramp: "On/off", currency: "EUR",    singlePoint: true,  incident: "—", recovery: "—" },
+    { site: "Global", name: "EE_KYB",      type: "充提",       ramp: "On/off", currency: "EUR",    singlePoint: true,  incident: "—", recovery: "—" },
+    { site: "Global", name: "IVY",         type: "OpenBanking", ramp: "On",    currency: "EUR",    singlePoint: false, incident: "—", recovery: "—" },
+    { site: "Global", name: "NUVEI_APM",   type: "OpenBanking", ramp: "On",    currency: "EUR",    singlePoint: false, incident: "—", recovery: "—" },
+    { site: "Global", name: "TRANSFERO",   type: "充提",       ramp: "On/off", currency: "BRL",    singlePoint: true,  incident: "—", recovery: "—" },
+    { site: "Global", name: "Wintermute",  type: "对冲",       ramp: "/",      currency: "EUR",    singlePoint: false, incident: "—", recovery: "—" },
+    { site: "Global", name: "Advcash",     type: "对冲",       ramp: "/",      currency: "EUR",    singlePoint: false, incident: "—", recovery: "—" },
+    { site: "AU",     name: "FINARO_AU",   type: "卡支付",     ramp: "On",     currency: "AUD",    singlePoint: true,  incident: "—", recovery: "—" },
+    { site: "AU",     name: "BUILD_AU",    type: "充提",       ramp: "On/off", currency: "AUD",    singlePoint: true,  incident: "—", recovery: "—" },
+    { site: "TY",     name: "BIRAPI",      type: "充提",       ramp: "On/off", currency: "TRY",    singlePoint: true,  incident: "—", recovery: "—" },
+  ],
+  channelEvents: "（本月无重大通道中断事件）",
+
+  /* 3.3 Treasury */
+  treasury: [
+    { metric: "客户资金隔离账户",             status: "已建立",  statusType: "green" },
+    { metric: "加密资产托管（Fireblocks/Cobo）", status: "运营中", statusType: "green" },
+    { metric: "日终对账偏差",                 status: "< 0.01%", statusType: "green" },
+    { metric: "外部审计签字",                 status: "月度",    statusType: "blue"  },
+  ],
+
+  /* 3.4 合规响应 */
+  compliance: [
+    { metric: "机构 onboarding 平均完成时长", current: "—天",   target: "< 14天" },
+    { metric: "本月新增机构合作方",           current: "—",     target: "—" },
+    { metric: "Compliance Response Pack 就绪度", current: "—%", target: "100%" },
+  ],
+
+  /* 4.1 Fiat 出入金 */
+  fiat: {
+    metrics: [
+      { name: "入金量 (USD)",        current: "$—",    prev: "$—",    mom: "—%",  target: "$—"   },
+      { name: "出金量 (USD)",        current: "$—",    prev: "$—",    mom: "—%",  target: "$—"   },
+      { name: "交易笔数",            current: "—",     prev: "—",     mom: "—%",  target: "—"    },
+      { name: "新增入金用户",        current: "—",     prev: "—",     mom: "—%",  target: "—"    },
+      { name: "入金→交易转化率",     current: "—%",    prev: "—%",    mom: "—",   target: "—%"   },
+      { name: "Take rate (滑点+手续费)", current: "—bps", prev: "—bps", mom: "—",  target: "—"   },
+      { name: "收入 (USD)",          current: "$—",    prev: "$—",    mom: "—%",  target: "$—"   },
+    ],
+    market: "（示例：东南亚 45% / 拉美 25% / 中东 15% / 其他 15%）",
+    events: "（填写本月重点事件）",
+    risks:  "（填写风险与问题）",
+  },
+
+  /* 4.2 KuCard */
+  kucard: {
+    metrics: [
+      { name: "新增发卡",               current: "—",   prev: "—",   mom: "—%", target: "—"  },
+      { name: "激活卡数",               current: "—",   prev: "—",   mom: "—%", target: "—"  },
+      { name: "激活率",                 current: "—%",  prev: "—%",  mom: "—",  target: "—%" },
+      { name: "月活跃卡 (MAC)",         current: "—",   prev: "—",   mom: "—%", target: "—"  },
+      { name: "消费 GMV (USD)",         current: "$—",  prev: "$—",  mom: "—%", target: "$—" },
+      { name: "客单价",                 current: "$—",  prev: "$—",  mom: "—",  target: "—"  },
+      { name: "30日留存",               current: "—%",  prev: "—%",  mom: "—",  target: "—%" },
+      { name: "收入 (interchange+FX fee)", current: "$—", prev: "$—", mom: "—%", target: "$—" },
+    ],
+    tiers:  "（示例：基础版 82% / Plus 15% / Black 3%；Plus 及以上贡献收入 60%）",
+    events: "（填写本月重点事件，如：澳洲首月数据、激活阈值 A/B 测试结果）",
+    risks:  "（填写风险与问题）",
+  },
+
+  /* 4.3 KuCoin Pay */
+  pay: {
+    metrics: [
+      { name: "新增商户",       current: "—",  prev: "—",  mom: "—%", target: "—"  },
+      { name: "活跃商户",       current: "—",  prev: "—",  mom: "—%", target: "—"  },
+      { name: "GMV (USD)",      current: "$—", prev: "$—", mom: "—%", target: "$—" },
+      { name: "交易笔数",       current: "—",  prev: "—",  mom: "—%", target: "—"  },
+      { name: "单商户月均 GMV", current: "$—", prev: "$—", mom: "—",  target: "$—" },
+      { name: "商户留存",       current: "—%", prev: "—%", mom: "—",  target: "—%" },
+      { name: "收入 (USD)",     current: "$—", prev: "$—", mom: "—%", target: "$—" },
+    ],
+    industry: "（示例：跨境电商 50% / SaaS 订阅 30% / 内容创作者 20%）",
+    events:   "（填写本月重点事件）",
+    risks:    "（填写风险与问题）",
+  },
+
+  /* 五、飞轮健康度 */
+  flywheel: {
+    metrics: [
+      { name: "入金用户→开卡转化率",   current: "—%", prev: "—%", trend: "↑", note: "入金用户中开通 KuCard 的比例" },
+      { name: "持卡用户→Pay 商户消费占比", current: "—%", prev: "—%", trend: "→", note: "KuCard 消费中流向 KuCoin Pay 商户的比例" },
+      { name: "跨产品用户占比",        current: "—%", prev: "—%", trend: "↑", note: "同时使用 2 个及以上产品的用户" },
+      { name: "用户资金生态内停留时长", current: "—天", prev: "—天", trend: "↑", note: "入金到最终出金的平均间隔" },
+      { name: "单用户跨产品收入贡献",  current: "$—",  prev: "$—",  trend: "↑", note: "跨产品用户 vs 单产品用户的收入差" },
+    ],
+    insight: "（飞轮解读：例如 — 开卡转化率环比 +3pct，说明"入金即推荐开卡"的引导有效；但 Pay 商户消费占比仍低，闭环最后一环待打通。）",
+  },
+
+  /* 六、战略重点 */
+  priorities: [
+    {
+      title: "（示例）完成 Safeguarding 架构 P0：与 DBS 签订隔离账户协议",
+      owner: "—",
+      deadline: "—",
+      support: "—",
+    },
+    {
+      title: "（示例）KuCard 激活率提升至 65%",
+      owner: "—",
+      deadline: "—",
+      support: "—",
+    },
+    {
+      title: "（示例）VARA Dubai 申请进入 review 阶段",
+      owner: "—",
+      deadline: "—",
+      support: "—",
+    },
+  ],
+
+  asks: [
+    { item: "（示例）EMI 牌照路径", type: "战略决策", request: "批准启动收购尽调预算 $X", consequence: "持续受单一银行风控制约" },
+    { item: "（示例）KPI 结构",     type: "考核调整", request: "将基础设施指标纳入考核 30%", consequence: "团队持续优化短期收入，牺牲长期价值" },
+  ],
+
+}; // ← END OF DATA CONFIG
+
+/* ════════════════════════════════════════════════════
+   Render functions (no need to modify)
+   ════════════════════════════════════════════════════ */
+
+function badge(text, type) {
+  return `<span class="badge badge-${type || 'gray'}">${text}</span>`;
+}
+
+function trendHtml(t) {
+  if (!t || t === "—") return `<span class="trend-flat">—</span>`;
+  if (t === "↑" || t.startsWith("+")) return `<span class="trend-up">${t}</span>`;
+  if (t === "↓" || t.startsWith("-")) return `<span class="trend-down">${t}</span>`;
+  return `<span class="trend-flat">${t}</span>`;
+}
+
+function renderList(arr) {
+  if (!arr || arr.length === 0) return "—";
+  return `<ul>${arr.map(i => `<li>${i}</li>`).join("")}</ul>`;
+}
+
+function renderMetricTable(tbodyId, rows) {
+  const tbody = document.getElementById(tbodyId);
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td><strong>${r.name}</strong></td>
+      <td class="metric-val">${r.current}</td>
+      <td class="metric-val">${r.prev}</td>
+      <td>${trendHtml(r.mom)}</td>
+      <td>${r.target || "—"}</td>
+    </tr>
+  `).join("");
+}
+
+function render() {
+  /* Header */
+  document.getElementById("header-month").textContent = DATA.month;
+  document.getElementById("nav-month-label").textContent = DATA.month + " 月度汇报";
+  document.title = `Payment Business ${DATA.month} 月度汇报`;
+
+  /* ① 要事总结 */
+  document.getElementById("key-results-content").innerHTML = renderList(DATA.summary.keyResults);
+  document.getElementById("key-risks-content").innerHTML   = renderList(DATA.summary.keyRisks);
+  document.getElementById("next-focus-content").innerHTML  = renderList(DATA.summary.nextFocus);
+
+  /* 3.1 牌照矩阵 */
+  document.getElementById("license-tbody").innerHTML = DATA.licenses.map(r => `
+    <tr>
+      <td><strong>${r.name}</strong></td>
+      <td>${r.jurisdiction}</td>
+      <td>${r.entity}</td>
+      <td>${r.target}</td>
+      <td>${r.expectedProgress}</td>
+      <td>${r.currentProgress !== "—" ? badge(r.currentProgress, r.currentProgressType) : "—"}</td>
+      <td>${r.regulatoryNotes.length ? renderList(r.regulatoryNotes) : "—"}</td>
+    </tr>
+  `).join("");
+
+  /* 3.2 通道健康度 */
+  document.getElementById("channel-tbody").innerHTML = DATA.channels.map(r => `
+    <tr>
+      <td>${r.site}</td>
+      <td><strong>${r.name}</strong></td>
+      <td>${r.type}</td>
+      <td>${r.ramp}</td>
+      <td>${r.currency}</td>
+      <td>${r.singlePoint ? badge("Y","red") : badge("N","green")}</td>
+      <td>${r.incident}</td>
+      <td>${r.recovery}</td>
+    </tr>
+  `).join("");
+  document.getElementById("channel-events").textContent = DATA.channelEvents;
+
+  /* 3.3 Treasury */
+  document.getElementById("treasury-tbody").innerHTML = DATA.treasury.map(r => `
+    <tr>
+      <td>${r.metric}</td>
+      <td>${badge(r.status, r.statusType)}</td>
+    </tr>
+  `).join("");
+
+  /* 3.4 合规 */
+  document.getElementById("compliance-tbody").innerHTML = DATA.compliance.map(r => `
+    <tr>
+      <td>${r.metric}</td>
+      <td class="metric-val">${r.current}</td>
+      <td>${r.target}</td>
+    </tr>
+  `).join("");
+
+  /* 4.1 Fiat */
+  renderMetricTable("fiat-tbody", DATA.fiat.metrics);
+  document.getElementById("fiat-market").textContent  = DATA.fiat.market;
+  document.getElementById("fiat-events").textContent  = DATA.fiat.events;
+  document.getElementById("fiat-risk").textContent    = DATA.fiat.risks;
+
+  /* 4.2 KuCard */
+  renderMetricTable("kucard-tbody", DATA.kucard.metrics);
+  document.getElementById("kucard-tiers").textContent  = DATA.kucard.tiers;
+  document.getElementById("kucard-events").textContent = DATA.kucard.events;
+  document.getElementById("kucard-risk").textContent   = DATA.kucard.risks;
+
+  /* 4.3 Pay */
+  renderMetricTable("pay-tbody", DATA.pay.metrics);
+  document.getElementById("pay-industry").textContent = DATA.pay.industry;
+  document.getElementById("pay-events").textContent   = DATA.pay.events;
+  document.getElementById("pay-risk").textContent     = DATA.pay.risks;
+
+  /* ⑤ 飞轮 */
+  document.getElementById("flywheel-tbody").innerHTML = DATA.flywheel.metrics.map(r => `
+    <tr>
+      <td><strong>${r.name}</strong></td>
+      <td class="metric-val">${r.current}</td>
+      <td class="metric-val">${r.prev}</td>
+      <td>${trendHtml(r.trend)}</td>
+      <td>${r.note}</td>
+    </tr>
+  `).join("");
+  document.getElementById("flywheel-insight").textContent = DATA.flywheel.insight;
+
+  /* ⑥ 战略重点 */
+  const priorityColors = ["p1","p2","p3"];
+  document.getElementById("priorities-list").innerHTML = DATA.priorities.map((p, i) => `
+    <li class="priority-item">
+      <div class="priority-num ${priorityColors[i] || 'p3'}">${i+1}</div>
+      <div class="priority-content">
+        <div class="priority-title">${p.title}</div>
+        <div class="priority-meta">
+          <span>👤 负责人：${p.owner}</span>
+          <span>📅 截止：${p.deadline}</span>
+          <span>🔧 需要支持：${p.support}</span>
+        </div>
+      </div>
+    </li>
+  `).join("");
+
+  document.getElementById("asks-tbody").innerHTML = DATA.asks.map(r => `
+    <tr>
+      <td><strong>${r.item}</strong></td>
+      <td>${badge(r.type, "blue")}</td>
+      <td>${r.request}</td>
+      <td style="color:var(--red)">${r.consequence}</td>
+    </tr>
+  `).join("");
+}
+
+/* Active nav highlight on scroll */
+function initScrollSpy() {
+  const sections = ["s1","s2","s31","s32","s33","s34","s41","s42","s43","s5","s6"];
+  const links = document.querySelectorAll("#sidebar nav a");
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove("active"));
+        const link = document.querySelector(`#sidebar nav a[href="#${e.target.id}"]`);
+        if (link) link.classList.add("active");
+      }
+    });
+  }, { rootMargin: "-20% 0px -70% 0px" });
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) observer.observe(el);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  render();
+  initScrollSpy();
+});
+</script>
+</body>
+</html>
